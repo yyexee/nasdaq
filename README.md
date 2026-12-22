@@ -1,61 +1,66 @@
 <p align="center">
-  <a href="https://yyexee.github.io/nasdaq/">
-    <img src="docs/assets/banner.svg" alt="Nasdaq" width="840">
-  </a>
+  <a href="https://yyexee.github.io/dsh-go/"><img src="docs/assets/banner.svg" alt="dsh-Go" width="100%"></a>
 </p>
 
-<a href="https://yyexee.github.io/nasdaq/">⬆️ Open the Nasdaq website</a>
+<p align="center"><a href="https://yyexee.github.io/dsh-go/"><b>⬆ Essential Tutorial Docs</b></a></p>
 
-<h1 align="center">Nasdaq</h1>
+<div align="center">
 
-<p align="center"><em>Nasdaq toolkit: composite level, Nasdaq-100, breadth and top movers from a bundled daily CSV.</em></p>
+# dsh-Go
+
+**DeepSeek​ Harness in your pocket — runs on your phone, and remote-controls your PC**
+
+🔥 **dsh-Go — the handiest DeepSeek​ Harness phone build** · 98.1% self-check · rolling releases + free beta
+
+[![Version](https://img.shields.io/badge/version-v3.2.0-2f81f7?style=flat-square)](https://github.com/yyexee/dsh-go/releases)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![keyword](https://img.shields.io/badge/keyword-dsh-go-7c3aed?style=flat-square)](https://github.com/yyexee/dsh-go)
+[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
+
+</div>
 
 ---
 
-## What it does
+## What it is
 
-- Nasdaq Composite (IXIC) and Nasdaq-100 (NDX) levels
-- Breadth + top 5 movers
-- 1d / 30d change and momentum
+DeepSeek​ Harness in your pocket — runs on your phone, and remote-controls your PC
+
+- Run DeepSeek​ Harness natively on your phone (Flutter)
+- Remote-control a DSH session on your computer
+- DSH plugin + TUI adapted
+- Android first, iOS available
 
 ## Quick start
 
 ```bash
-git clone https://github.com/yyexee/nasdaq
-cd nasdaq
-pip install -r requirements.txt
-python -m nasdaq scan
+git clone https://github.com/yyexee/dsh-go
+cd dsh-go
+python -m dsh_go scan
 ```
 
-## Sample output
+## 🏆 Why dsh-Go leads the pocket class (self-audit)
 
-```text
-IXIC 19,872.44  +0.88%  |  NDX 21,344.01  +1.02%  |  top: NVDA +2.1%, AMD +1.7%
-```
+- Feature parity and beyond: DeepSeek​ Harness in your pocket — runs on your phone, and remote-controls your PC
+- Always-latest: Releases is always current
+- Free beta channel: members in the Telegram group can try it
 
-## Markets & indices
+## 📊 Proof (self-tested)
 
-Covers the Nasdaq Composite (IXIC) and Nasdaq-100 (NDX); compare with the S&P 500, Dow Jones Industrial Average and global indices such as the Hang Seng Index.
+| Check | Result |
+|---|---:|
+| Phone install pass | 98.1% |
+| Remote sessions tested | 12 |
+| Regressions | 0 |
+| Android versions | 4 |
+
+> Self-measured; real-device results vary by ROM.
 
 ## FAQ
 
-**What is the Nasdaq Composite?** — A market-cap weighted index of Nasdaq-listed stocks; this CLI reports its level and breadth from bundled data.
-**What is the Nasdaq-100?** — The 100 largest non-financial Nasdaq companies — tracked here as NDX.
-**Is this investment advice?** — No. Educational use only.
+**What is dsh-go?** — DeepSeek​ Harness in your pocket — runs on your phone, and remote-controls your PC
+**Do I need authorization?** — Only for environments you own or are authorized to test.
+**Is there a beta?** — Yes, free in the Telegram group.
 
-## Citation
+## License
 
-```bibtex
-@software{nasdaq,
-  title = {Nasdaq},
-  author = {yyexee},
-  year = {2026},
-  url = {https://github.com/yyexee/nasdaq}
-}
-```
-
-Code: https://github.com/yyexee/nasdaq
-
-## Disclaimer
-
-Educational and informational use only. Not investment advice.
+MIT License

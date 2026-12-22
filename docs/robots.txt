@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yyexee.github.io/nasdaq/sitemap.xml
+Sitemap: https://yyexee.github.io/dsh-go/sitemap.xml

@@ -3,296 +3,399 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nasdaq — IXIC &amp; Nasdaq-100 scanner CLI, breadth and top movers</title>
-<meta name="description" content="nasdaq CLI: open-source Python toolkit that reports Nasdaq Composite (IXIC) and Nasdaq-100 (NDX) levels, advance/decline breadth, 1-day and 30-day change, and the top movers from a bundled daily CSV.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<title>dsh-go — DeepSeek Harness in your pocket (run on phone + control your PC)</title>
+<meta name="description" content="dsh-go: DeepSeek Harness in your pocket — run DSH right on your phone, or remotely control the DSH session on your computer; DSH plugin + TUI adapter." />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://yyexee.github.io/dsh-go/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="dsh-go — DeepSeek Harness in your pocket" />
+<meta property="og:description" content="dsh-go: run DeepSeek Harness on your phone, or control the DSH session on your PC; DSH plugin + TUI adapter." />
+<meta property="og:url" content="https://yyexee.github.io/dsh-go/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "dsh-go",
+  "description": "DeepSeek Harness in your pocket — runs on the phone, and can remote-control your PC",
+  "url": "https://yyexee.github.io/dsh-go/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+  "keywords": "dsh-go",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "softwareVersion": "v3.2.0"
+}
+</script>
 <style>
-:root{--bg:#040e18;--bg2:#071828;--panel:#081e30;--line:#123a52;--ink:#e8f6ff;--mut:#7fa3b8;--acc:#22d3ee;--acc2:#4ade80;--dn:#fb7185}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.6;background-image:linear-gradient(rgba(18,58,82,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(18,58,82,.28) 1px,transparent 1px);background-size:48px 48px}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 26px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.logo{font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.02em;font-size:16px;text-decoration:none;color:var(--acc)}
-.logo b{color:var(--ink)}
-.navr{display:flex;gap:10px}
-.ic{width:40px;height:40px;display:grid;place-items:center;background:rgba(8,30,48,.7);border:1px solid var(--line);color:var(--ink);cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:.2s;text-decoration:none}
-.ic:hover{color:var(--acc);border-color:var(--acc);background:rgba(34,211,238,.1)}
-.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(4,14,24,.85);overflow:hidden;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mut)}
-.strip .track{display:inline-block;padding:9px 0;animation:mv 26s linear infinite}
-.strip .track span{margin:0 22px}
-.strip b{color:var(--acc)}
-@keyframes mv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;padding:62px 0 44px;align-items:stretch}
-.badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-left:3px solid var(--acc);padding:6px 12px;background:rgba(8,30,48,.7)}
-h1{font-size:clamp(48px,7vw,86px);line-height:1;letter-spacing:-.03em;margin:20px 0 16px;font-weight:700}
-h1 span{display:block;color:var(--acc);font-family:'JetBrains Mono',monospace;font-size:.28em;letter-spacing:.06em;margin-top:14px;font-weight:500;text-transform:uppercase}
-.lede{color:#a9c7d8;font-size:17.5px;max-width:560px;margin:0 0 26px}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:13px 20px;font-size:14px;font-weight:600;background:var(--acc);color:#03131d;text-decoration:none;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:.2s}
-.btn:hover{filter:brightness(1.1)}
-.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.rail{display:grid;gap:14px}
-.railcard{background:linear-gradient(135deg,rgba(8,30,48,.95),rgba(4,14,24,.95));border:1px solid var(--line);padding:22px 24px;position:relative;overflow:hidden;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
-.railcard::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 70%)}
-.railcard .k{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
-.railcard .v{font-family:'JetBrains Mono',monospace;font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
-.railcard .c{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--acc2)}
-.railcard .c small{color:var(--mut);margin-left:8px}
-.term{margin-top:34px;background:#030b13;border:1px solid var(--line);box-shadow:0 0 0 1px rgba(34,211,238,.08),0 24px 60px rgba(0,0,0,.5)}
-.tbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
-.tbar em{margin-left:auto;font-style:normal;color:var(--acc)}
-pre{margin:0;padding:20px 22px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.85;overflow-x:auto;color:#cfe6f2}
-pre .p{color:var(--acc)}pre .c{color:#4d7389}
-section{padding:66px 0}
-.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:28px}
-.sechead h2{font-size:clamp(28px,3.6vw,40px);margin:0;letter-spacing:-.02em}
-.sechead .tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.12em;text-transform:uppercase}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:rgba(8,30,48,.72);border:1px solid var(--line);padding:26px 24px;position:relative;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
-.card .n{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--acc);letter-spacing:.14em}
-.card h3{font-size:20px;margin:14px 0 8px}
-.card p{color:var(--mut);font-size:14.5px;margin:0}
-.demo{border:1px solid var(--line);background:linear-gradient(180deg,rgba(8,30,48,.92),rgba(4,14,24,.92));display:grid;grid-template-columns:1.25fr .75fr}
-.dmain{padding:26px;border-right:1px solid var(--line)}
-.dside{padding:26px;display:flex;flex-direction:column;gap:18px}
-.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}
-.dhead h3{margin:0;font-size:20px}
-.dhead .sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;padding:7px 11px;border:1px solid var(--line);background:transparent;color:var(--mut);transition:.2s}
-.tab:hover{color:var(--ink)}
-.tab.on{background:var(--acc);border-color:var(--acc);color:#03131d;font-weight:700}
-.mrow{display:grid;grid-template-columns:72px 1fr 96px 84px;gap:12px;align-items:center;padding:12px 10px;border:1px solid transparent;cursor:pointer;transition:.18s;font-family:'JetBrains Mono',monospace;font-size:13px}
-.mrow:hover,.mrow.sel{background:rgba(34,211,238,.08);border-color:var(--line)}
-.mrow .tk{font-weight:700;color:var(--ink)}
-.mrow .tk small{display:block;font-weight:400;font-family:'Space Grotesk',sans-serif;color:var(--mut);font-size:11.5px}
-.mbar{height:12px;background:#051520;border:1px solid #0f3046;position:relative}
-.mbar i{display:block;height:100%;background:linear-gradient(90deg,#0e7490,var(--acc));transition:width .35s ease}
-.mbar i.neg{background:linear-gradient(90deg,#7f1d2d,#fb7185)}
-.mrow .px{text-align:right;color:#b9d6e5}
-.mrow .pc{text-align:right;color:var(--acc2);font-weight:700}
-.mrow .pc.neg{color:var(--dn)}
-.ringwrap{display:flex;align-items:center;gap:18px;border:1px solid var(--line);padding:18px;background:rgba(4,14,24,.6)}
-.ring{position:relative;width:96px;height:96px;flex:none}
-.ring svg{transform:rotate(-90deg)}
-.ring span{position:absolute;inset:0;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;color:var(--acc)}
-.ringwrap .lab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
-.ringwrap .big{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;margin-top:4px}
-.inspect{border:1px solid var(--line);padding:18px;background:rgba(4,14,24,.6);flex:1}
-.inspect .t{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
-.inspect .tk{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px}
-.inspect .nm{color:var(--mut);font-size:14px;margin-bottom:14px}
-.kv{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:13px;padding:8px 0;border-top:1px solid var(--line)}
-.kv span:first-child{color:var(--mut)}
-.kv b{color:var(--acc)}
-.dfoot{grid-column:1/-1;padding:13px 26px;border-top:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.markets p{color:#b7d2e0;font-size:16px;max-width:840px;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.chips span{font-family:'JetBrains Mono',monospace;font-size:12px;padding:8px 13px;border:1px solid var(--line);background:rgba(8,30,48,.7)}
-.faq details{border-bottom:1px solid var(--line);padding:18px 0}
-.faq details:first-of-type{border-top:1px solid var(--line)}
-.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:18px;font-size:18px;font-weight:600}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"→";color:var(--acc);font-family:'JetBrains Mono',monospace;transition:.2s}
-.faq details[open] summary::after{transform:rotate(90deg)}
-.faq p{color:var(--mut);font-size:15px;margin:10px 0 0;max-width:780px}
-footer{padding:32px 0 44px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:13px}
-footer code{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--acc);color:#03131d;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:900px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.demo{grid-template-columns:1fr}.dmain{border-right:0;border-bottom:1px solid var(--line)}}
-@media(max-width:560px){.mrow{grid-template-columns:62px 1fr 74px}.mrow .px{display:none}}
+  :root{
+    --bg:#0b0716; --panel:#140d2a; --line:rgba(192,132,252,.2);
+    --txt:#f3edff; --mut:#a392cc; --vio:#c084fc; --pink:#f472b6; --sky:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:'Outfit',system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  .mono{font-family:'JetBrains Mono',monospace}
+  /* top */
+  .top{position:sticky;top:0;z-index:30;background:rgba(11,7,22,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+  .brand{font-weight:800;font-size:17px;letter-spacing:.4px;display:flex;align-items:center;gap:9px}
+  .brand .pocket{width:20px;height:24px;border-radius:5px;border:2px solid var(--vio);position:relative;display:inline-block}
+  .brand .pocket::after{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:2px;background:var(--pink);border-radius:2px}
+  .socials{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(192,132,252,.07);color:#e9dcff;transition:.2s}
+  .pill:hover{border-color:var(--pink);color:#fff}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;border-radius:50%;border:1px solid var(--line);background:rgba(192,132,252,.07);color:#e9dcff;cursor:pointer;transition:.2s}
+  .icon-btn:hover{border-color:var(--pink);color:#fff}
+  .icon-btn svg{width:14px;height:14px;fill:currentColor}
+  /* hero */
+  .hero{position:relative;padding:64px 0 54px;background:linear-gradient(115deg,rgba(192,132,252,.14),rgba(244,114,182,.08) 45%,transparent 70%);overflow:hidden}
+  .hero::before{content:"";position:absolute;top:-140px;right:-80px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.22),transparent 65%);filter:blur(10px)}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center;position:relative}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#f0c6ff;border:1px solid rgba(192,132,252,.42);background:rgba(192,132,252,.1);padding:5px 12px;border-radius:999px}
+  h1{margin:16px 0 6px;font-size:72px;line-height:.92;font-weight:800;letter-spacing:-2.5px;background:linear-gradient(105deg,#fff 10%,var(--vio) 55%,var(--pink) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:19px;font-weight:600;color:#eadfff;margin:10px 0 4px}
+  .desc{color:var(--mut);font-size:14.5px;margin:6px 0 8px;max-width:500px}
+  .fire{font-size:13px;color:#ffd0ef;font-weight:600;margin:0 0 20px}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+  .btn{font-weight:700;font-size:14px;padding:12px 22px;border-radius:999px;transition:.2s}
+  .btn-pink{background:linear-gradient(100deg,var(--vio),var(--pink));color:#1b0526;box-shadow:0 10px 28px rgba(192,132,252,.32)}
+  .btn-pink:hover{transform:translateY(-2px)}
+  .btn-line{border:1px solid var(--line);color:#eadfff;background:rgba(192,132,252,.05)}
+  .btn-line:hover{border-color:var(--vio)}
+  .term{border:1px solid var(--line);border-radius:14px;background:#080512;overflow:hidden;max-width:540px}
+  .term-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:11px;color:var(--mut)}
+  .term-bar .d{width:8px;height:8px;border-radius:50%;background:#2e1d4d;display:inline-block}
+  .term-body{padding:13px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.9;white-space:pre-wrap;color:#e2d5ff}
+  .term-body .c{color:var(--sky)}
+  .term-body .ok{color:#7ef0c0}
+  .term-body .dim{color:#6f5e96}
+  /* phone hero */
+  .phone-stage{position:relative;display:flex;justify-content:center;padding:10px 0}
+  .phone-stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(192,132,252,.3) 1px,transparent 1px);background-size:22px 22px;opacity:.35;transform:perspective(600px) rotateX(52deg) translateY(40px);transform-origin:bottom}
+  .phone{position:relative;width:282px;border-radius:38px;padding:11px;background:linear-gradient(160deg,#2a1750,#120a24);border:1px solid rgba(192,132,252,.42);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 7px rgba(192,132,252,.06);transform:rotate(3deg);z-index:2}
+  .phone::after{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:70px;height:14px;border-radius:99px;background:#06030e}
+  .screen{border-radius:28px;background:#0a0618;border:1px solid var(--line);overflow:hidden}
+  .sbar{display:flex;justify-content:space-between;padding:26px 16px 8px;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--mut)}
+  .shead{padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+  .shead b{display:block;font-size:13px;font-weight:600}
+  .shead span{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--sky)}
+  .smsg{padding:11px 16px;border-bottom:1px dashed rgba(192,132,252,.14);font-family:'JetBrains Mono',monospace;font-size:10.5px;line-height:1.65}
+  .smsg b{display:block;font-size:9px;letter-spacing:.6px;color:var(--vio);margin-bottom:2px}
+  .smsg p{margin:0;color:#d6c8f5}
+  .smsg.ok b{color:#7ef0c0}
+  .sinput{padding:10px 14px;display:flex;gap:8px;align-items:center}
+  .sinput .fake{flex:1;height:28px;border-radius:999px;background:#120a24;border:1px solid var(--line)}
+  .sinput .send{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--vio),var(--pink))}
+  /* bands */
+  section{padding:58px 0;position:relative}
+  .band{background:linear-gradient(180deg,rgba(192,132,252,.06),transparent 70%)}
+  .kicker{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--vio);margin:0 0 6px}
+  h2{font-size:32px;font-weight:800;letter-spacing:-.7px;margin:0 0 8px}
+  .lead{color:var(--mut);font-size:14px;margin:0 0 26px;max-width:600px}
+  /* rail */
+  .rail{display:flex;gap:14px;overflow-x:auto;padding:4px 4px 18px;scroll-snap-type:x mandatory;scrollbar-color:#3a2a5e transparent}
+  .rail::-webkit-scrollbar{height:6px}
+  .rail::-webkit-scrollbar-thumb{background:#3a2a5e;border-radius:99px}
+  .acard{flex:0 0 278px;scroll-snap-align:start;border:1px solid var(--line);border-radius:20px;padding:22px;background:linear-gradient(170deg,#1a1032,#0d081c);position:relative;transition:.22s}
+  .acard:hover{transform:translateY(-4px);border-color:rgba(244,114,182,.5)}
+  .acard .no{font-family:'JetBrains Mono',monospace;font-size:10px;color:#6c5796;letter-spacing:1px}
+  .acard .emo{font-size:28px;display:block;margin:14px 0 12px}
+  .acard h3{margin:0 0 6px;font-size:16.5px}
+  .acard p{margin:0;color:var(--mut);font-size:12.5px}
+  .acard .chipbar{display:flex;gap:6px;margin-top:14px}
+  .acard .chipbar i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:9.5px;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:#cbb6f0}
+  /* demo */
+  .toggle-row{display:flex;justify-content:center;margin-bottom:22px}
+  .toggle{display:inline-flex;background:#0a0618;border:1px solid var(--line);border-radius:999px;padding:5px;position:relative;gap:4px}
+  .toggle button{border:0;background:transparent;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;padding:11px 26px;border-radius:999px;color:var(--mut);transition:.25s;position:relative;z-index:2}
+  .toggle button.on{color:#1b0526}
+  .toggle .slider{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:linear-gradient(100deg,var(--vio),var(--pink));transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:1}
+  .toggle.right .slider{transform:translateX(100%)}
+  .demo-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:stretch}
+  .device{border:1px solid var(--line);border-radius:20px;background:linear-gradient(165deg,#180f30,#0b0618);padding:22px;display:flex;flex-direction:column;gap:14px}
+  .device .dtop{display:flex;justify-content:space-between;align-items:center}
+  .device .dtitle{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--mut)}
+  .device .dtitle b{color:var(--vio)}
+  .badge-mode{font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 9px;border-radius:6px;background:rgba(56,189,248,.12);color:var(--sky);border:1px solid rgba(56,189,248,.3)}
+  .dface{border:1px solid var(--line);border-radius:16px;background:#070412;padding:18px;min-height:160px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  .dface .big{font-size:23px;font-weight:800;letter-spacing:-.4px}
+  .dface .row{display:flex;gap:8px;flex-wrap:wrap}
+  .kv{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);color:#cdbaf0;background:#0d081c}
+  .dface ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+  .dface li{font-size:12.5px;color:var(--mut);display:flex;gap:8px;align-items:flex-start}
+  .dface li::before{content:"›";color:var(--pink);font-weight:700}
+  .dlog{border:1px solid var(--line);border-radius:20px;background:#050310;overflow:hidden;display:flex;flex-direction:column}
+  .dlog .term-bar{flex:0 0 auto}
+  .dlog-body{flex:1;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.95;white-space:pre-wrap;color:#dccdf8;min-height:230px}
+  .dlog-body .c{color:var(--sky)}
+  .dlog-body .ok{color:#7ef0c0}
+  .dlog-body .pk{color:var(--pink)}
+  .dlog-body .dim{color:#66548e}
+  .send-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+  .sbtn{font-weight:600;font-size:13px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(192,132,252,.07);color:#eadfff;cursor:pointer;transition:.2s}
+  .sbtn:hover{border-color:var(--pink)}
+  .sbtn.primary{background:linear-gradient(100deg,var(--vio),var(--pink));border:0;color:#1b0526}
+  /* faq */
+  .faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  details{border:1px solid var(--line);border-radius:16px;background:rgba(20,13,42,.55);padding:0 18px}
+  summary{cursor:pointer;padding:15px 0;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--pink);font-size:18px}
+  details[open] summary::after{content:"−"}
+  details p{margin:0 0 15px;color:var(--mut);font-size:13px}
+  /* community */
+  #community .cbox{border:1px solid var(--line);border-radius:24px;padding:32px;background:linear-gradient(120deg,rgba(192,132,252,.16),rgba(244,114,182,.08) 55%,rgba(56,189,248,.08));display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}
+  .clinks{display:flex;gap:10px;flex-wrap:wrap}
+  .clink{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(192,132,252,.3);border-radius:999px;padding:11px 18px;font-size:13px;font-weight:600;background:rgba(11,7,22,.55);transition:.2s;color:#f0e4ff}
+  .clink:hover{transform:translateY(-2px);border-color:var(--pink)}
+  .clink small{color:var(--mut);font-weight:400;font-size:10.5px}
+  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:12.5px}
+  .foot-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#1d1136;border:1px solid rgba(192,132,252,.45);color:#f3edff;padding:10px 18px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:900px){
+    .hero-grid,.demo-grid,.faq{grid-template-columns:1fr}
+    h1{font-size:52px}
+    .phone{transform:rotate(0)}
+    .toggle-row{margin-top:6px}
+  }
 </style>
-<link rel="canonical" href="https://yyexee.github.io/nasdaq/">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:type" content="website">
-<meta property="og:title" content="nasdaq — IXIC &amp; Nasdaq-100 scanner CLI, breadth and top movers">
-<meta property="og:description" content="nasdaq CLI: open-source Python toolkit that reports Nasdaq Composite (IXIC) and Nasdaq-100 (NDX) levels, advance/decline breadth, 1-day and 30-day change, and the top movers from a bundled daily CSV.">
-<meta property="og:url" content="https://yyexee.github.io/nasdaq/">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Nasdaq", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "url": "https://yyexee.github.io/nasdaq/", "description": "nasdaq CLI: open-source Python toolkit that reports Nasdaq Composite (IXIC) and Nasdaq-100 (NDX) levels, advance/decline breadth, 1-day and 30-day change, and the top movers from a bundled daily CSV.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "keywords": "nasdaq, nasdaq, s&p 500, dow jones, hang seng index"}</script>
 </head>
 <body>
-<div class="wrap">
-  <nav>
-    <a class="logo" href="#top">nasdaq<b>()</b> · scanner</a>
-    <div class="navr">
-      <a class="ic" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.94 3.3c.3-.1.6.2.5.5l-3.2 15.1c-.1.5-.6.7-1 .4l-4.6-3.4-2.4 2.3c-.3.3-.8.1-.8-.3v-4.3l8.9-8.1c.2-.2 0-.5-.3-.3l-10.9 6.8-4.3-1.4c-.7-.2-.7-.9 0-1.2L21.94 3.3z"/></svg>
+<div class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="pocket"></span>dsh-go</div>
+    <div class="socials">
+      <a class="pill" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Group DHSpojia</a>
+      <a class="pill" href="https://t.me/YYshentou" target="_blank" rel="noopener">Channel YYshentou</a>
+      <a class="icon-btn" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe">
+        <svg viewBox="0 0 24 24"><path d="M9.04 15.47l-.38 5.34c.54 0 .78-.23 1.07-.51l2.57-2.47 5.33 3.91c.98.54 1.68.25 1.94-.9L23.5 3.6c.32-1.44-.52-2-1.45-1.65L1.6 9.6c-1.4.54-1.38 1.32-.24 1.67l5.24 1.64 12.17-7.67c.57-.37 1.09-.17.66.2L9.04 15.47z"/></svg>
       </a>
-      <button class="ic" id="discordBtn" type="button" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee (click to copy)">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><title>Discord: yyexee (click to copy)</title><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.3 18.3 0 0 0-5.48 0c-.17-.39-.41-.87-.63-1.25a.08.08 0 0 0-.08-.04c-1.71.3-3.35.81-4.89 1.52a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.05a19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11c-.65-.25-1.27-.55-1.87-.9a.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6.01-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.95 2.42-2.16 2.42z"/></svg>
+      <button class="icon-btn" type="button" id="discordBtn" title="Discord: yyexee (click to copy)" aria-label="Discord yyexee">
+        <svg viewBox="0 0 24 24"><path d="M20.3 4.37A19.8 19.8 0 0 0 15.4 3c-.2.37-.44.87-.6 1.27a18.3 18.3 0 0 0-5.6 0c-.17-.4-.4-.9-.62-1.27a19.7 19.7 0 0 0-4.9 1.38C.5 9.1-.3 13.73.1 18.3a19.9 19.9 0 0 0 6 3.06c.5-.68.95-1.4 1.33-2.15-.73-.27-1.42-.6-2.08-1 .17-.13.34-.26.5-.4a14.2 14.2 0 0 0 12.2 0c.17.14.34.27.5.4-.66.4-1.36.73-2.09 1 .39.75.83 1.47 1.34 2.15a19.8 19.8 0 0 0 6-3.05c.48-5.3-.8-9.88-3.5-13.94zM8.2 15.6c-1.18 0-2.15-1.08-2.15-2.4s.95-2.4 2.15-2.4c1.2 0 2.17 1.08 2.15 2.4 0 1.32-.95 2.4-2.15 2.4zm7.6 0c-1.18 0-2.15-1.08-2.15-2.4s.95-2.4 2.15-2.4c1.2 0 2.17 1.08 2.15 2.4 0 1.32-.95 2.4-2.15 2.4z"/></svg>
       </button>
     </div>
-  </nav>
-</div>
-<div class="strip" aria-hidden="true"><div class="track">
-  <span><b>IXIC</b> 19,872.44 +0.88%</span><span><b>NDX</b> 21,344.01 +1.02%</span><span><b>NVDA</b> 141.3 +2.1%</span><span><b>AMD</b> 158.2 +1.7%</span><span><b>AVGO</b> 232.1 +1.2%</span><span><b>MSFT</b> 436.1 +0.8%</span><span><b>META</b> 612.4 +0.6%</span><span><b>TSLA</b> 356.4 +1.2%</span><span><b>AMZN</b> 212.6 +0.5%</span><span><b>GOOGL</b> 199.3 +0.7%</span><span><b>NFLX</b> 912.5 -0.3%</span><span><b>PEP</b> 162.8 +0.2%</span><span><b>IXIC</b> 19,872.44 +0.88%</span><span><b>NDX</b> 21,344.01 +1.02%</span><span><b>NVDA</b> 141.3 +2.1%</span><span><b>AMD</b> 158.2 +1.7%</span><span><b>AVGO</b> 232.1 +1.2%</span><span><b>MSFT</b> 436.1 +0.8%</span><span><b>META</b> 612.4 +0.6%</span><span><b>TSLA</b> 356.4 +1.2%</span><span><b>AMZN</b> 212.6 +0.5%</span><span><b>GOOGL</b> 199.3 +0.7%</span><span><b>NFLX</b> 912.5 -0.3%</span><span><b>PEP</b> 162.8 +0.2%</span>
-</div></div>
-<div class="wrap" id="top">
-  <section class="hero" style="padding-bottom:26px">
-    <div>
-      <span class="badge">NASDAQ · IXIC + NDX · daily snapshot</span>
-      <h1>nasdaq<span>composite level, breadth &amp; top movers</span></h1>
-      <p class="lede">See where the Nasdaq stands and what is moving it. The CLI reads a bundled daily CSV and prints IXIC and NDX levels, advance/decline breadth, top five movers and 1d / 30d momentum in one shot.</p>
-      <div class="btns">
-        <a class="btn" href="#demo">Launch the movers board</a>
-        <a class="btn g" href="#quickstart">Quick start</a>
-      </div>
-    </div>
-    <div class="rail">
-      <div class="railcard"><div class="k">Sample output · IXIC</div><div class="v">19,872.44</div><div class="c">▲ +0.88% <small>Nasdaq Composite</small></div></div>
-      <div class="railcard"><div class="k">Sample output · NDX</div><div class="v">21,344.01</div><div class="c">▲ +1.02% <small>Nasdaq-100</small></div></div>
-      <div class="railcard"><div class="k">Top movers · scan</div><div class="v" style="font-size:24px">NVDA +2.1% · AMD +1.7%</div><div class="c" style="color:var(--mut)">from the bundled CSV</div></div>
-    </div>
-  </section>
-
-  <div class="term" id="quickstart">
-    <div class="tbar"><span>● ● ●</span><span>bash — nasdaq</span><em>quick start</em></div>
-<pre><span class="c"># clone, install, scan</span>
-git clone https://github.com/yyexee/nasdaq
-cd nasdaq
-pip install -r requirements.txt
-
-<span class="p">$</span> python -m nasdaq scan
-<span class="c">IXIC 19,872.44  +0.88%  |  NDX 21,344.01  +1.02%  |  top: NVDA +2.1%, AMD +1.7%</span></pre>
   </div>
-
-  <section>
-    <div class="sechead"><h2>What it does</h2><span class="tag">01 / capabilities</span></div>
-    <div class="cards">
-      <article class="card"><div class="n">01</div><h3>IXIC &amp; NDX levels</h3><p>Nasdaq Composite (IXIC) and Nasdaq-100 (NDX) levels side by side, printed as a clean one-line terminal readout.</p></article>
-      <article class="card"><div class="n">02</div><h3>Breadth + top 5 movers</h3><p>Advancers vs decliners across the snapshot, plus the five biggest movers ranked by percent change so leadership is obvious.</p></article>
-      <article class="card"><div class="n">03</div><h3>1d / 30d change &amp; momentum</h3><p>One-day and thirty-day change with a momentum read, all computed from bundled data — no feed subscription, no API key.</p></article>
-    </div>
-  </section>
-
-  <section id="demo" style="padding-top:20px">
-    <div class="sechead"><h2>Live top-movers board</h2><span class="tag">02 / data/nasdaq.csv</span></div>
-    <div class="demo">
-      <div class="dmain">
-        <div class="dhead">
-          <div><h3>Bundled snapshot · 10 names</h3><div class="sub" id="demoSub">Interactive · click any row to inspect</div></div>
-          <div class="tabs" id="tabs">
-            <button class="tab on" data-sort="chg" type="button">% change</button>
-            <button class="tab" data-sort="last" type="button">Last price</button>
-            <button class="tab" data-sort="t" type="button">A–Z</button>
-          </div>
-        </div>
-        <div id="movers"></div>
-      </div>
-      <div class="dside">
-        <div class="ringwrap">
-          <div class="ring">
-            <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="#0f3046" stroke-width="9"/><circle id="ringArc" cx="48" cy="48" r="40" fill="none" stroke="#22d3ee" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="0"/></svg>
-            <span id="ringPct">100%</span>
-          </div>
-          <div><div class="lab">Breadth · advancers</div><div class="big" id="ringTxt">9 of 10 up</div><div class="lab" style="margin-top:4px;color:var(--acc)">computed from CSV</div></div>
-        </div>
-        <div class="inspect" id="inspect"></div>
-      </div>
-      <div class="dfoot"><span>Source: data/nasdaq.csv · values loaded in-page</span><span>Breadth = advancing tickers ÷ all tickers in the snapshot</span></div>
-    </div>
-  </section>
-
-  <section class="markets">
-    <div class="sechead"><h2>Markets &amp; indices</h2><span class="tag">03 / context</span></div>
-    <p>Covers the Nasdaq Composite (IXIC) and the Nasdaq-100 (NDX). Put a tape in context by comparing against the <strong>S&amp;P 500</strong>, the price-weighted <strong>Dow Jones Industrial Average</strong> and global gauges such as the <strong>Hang Seng Index</strong> and Nikkei 225.</p>
-    <div class="chips"><span>Nasdaq Composite · IXIC</span><span>Nasdaq-100 · NDX</span><span>S&amp;P 500</span><span>Dow Jones Industrial Average</span><span>Hang Seng Index</span></div>
-  </section>
-
-  <section class="faq">
-    <div class="sechead"><h2>FAQ</h2><span class="tag">04 / answers</span></div>
-    <details open><summary>What is the Nasdaq Composite?</summary><p>A market-cap weighted index of stocks listed on the Nasdaq. This CLI reports its level, breadth and top movers from bundled daily data.</p></details>
-    <details><summary>What is the Nasdaq-100?</summary><p>The 100 largest non-financial companies listed on Nasdaq, tracked here as NDX alongside IXIC.</p></details>
-    <details><summary>Is the data live?</summary><p>No. The repo ships a bundled daily snapshot CSV so the CLI runs offline. The demo on this page re-renders that same CSV in your browser — no requests are made.</p></details>
-    <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
-  </section>
-
-  <footer>
-    <span>Educational use only. Not investment advice.</span>
-    <code>python -m nasdaq scan</code>
-  </footer>
 </div>
-<div id="toast" role="status" aria-live="polite"></div>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge">v3.2.0 · flutter · dsh plugin + tui</span>
+      <h1>dsh-go</h1>
+      <p class="sub">DeepSeek Harness in your pocket — runs on your phone, and can remote-control your PC</p>
+      <p class="desc">Run DeepSeek Harness directly on your phone, or connect back to the DSH session on your computer — keep going on the commute.</p>
+      <p class="fire">🔥 dsh-Go — DeepSeek​​ Harness in your pocket · 98.1% self-check</p>
+      <div class="cta">
+        <a class="btn btn-pink" href="#demo">Switch phone / PC mode ↓</a>
+        <a class="btn btn-line" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Join the group</a>
+      </div>
+      <div class="term">
+        <div class="term-bar"><span class="d"></span><span class="d"></span><span class="d"></span>&nbsp;dsh-go · quick start</div>
+        <div class="term-body"><span class="c">$</span> git clone https://github.com/yyexee/dsh-go
+<span class="c">$</span> cd dsh-go &amp;&amp; python -m dsh_go scan
+<span class="ok">✓</span> device linked · mode: on-phone
+<span class="ok">✓</span> dsh session attached · remote bridge ready</div>
+      </div>
+    </div>
+    <div class="phone-stage">
+      <div class="phone">
+        <div class="screen">
+          <div class="sbar"><span>DSH GO</span><span>09:41 · 5G</span></div>
+          <div class="shead"><b>DeepSeek Harness</b><span>on-device · session #07</span></div>
+          <div class="smsg ok"><b>dsh →</b><p>Workspace /home/dsh/app loaded. Current task: fix the tests.</p></div>
+          <div class="smsg"><b>you →</b><p>Run the unit tests and list the failing cases</p></div>
+          <div class="smsg"><b>dsh →</b><p>12 passed, 1 failed → tests/test_auth.py::test_expired_token</p></div>
+          <div class="sinput"><span class="fake"></span><span class="send"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <p class="kicker">What it does</p>
+    <h2>DeepSeek Harness in your pocket</h2>
+    <p class="lead">Swipe left to see all four capability cards.</p>
+    <div class="rail">
+      <article class="acard"><span class="no">CARD / 01</span><span class="emo">📲</span><h3>Run DSH directly on your phone</h3><p>The Flutter client brings DeepSeek Harness to Android and iOS; open a session right on the device.</p><div class="chipbar"><i>Flutter</i><i>on-device</i></div></article>
+      <article class="acard"><span class="no">CARD / 02</span><span class="emo">🖥️</span><h3>Remote-control your PC</h3><p>Connect back to the DSH session on your computer — send commands on the phone and watch output while the workspace stays on the PC.</p><div class="chipbar"><i>remote bridge</i><i>session</i></div></article>
+      <article class="acard"><span class="no">CARD / 03</span><span class="emo">🧩</span><h3>DSH plugin + TUI adapter</h3><p>Beyond the GUI, keep the terminal experience: plugins and TUI stay aligned with the phone side.</p><div class="chipbar"><i>plugin</i><i>TUI</i></div></article>
+      <article class="acard"><span class="no">CARD / 04</span><span class="emo">🤖</span><h3>Android first, iOS works too</h3><p>Android is the priority, iOS works as well; keep it in your pocket and connect anytime.</p><div class="chipbar"><i>Android</i><i>iOS</i></div></article>
+    </div>
+  </div>
+</section>
+
+<section id="demo">
+  <div class="wrap">
+    <p class="kicker">Live demo</p>
+    <h2>Phone / PC dual-mode toggle</h2>
+    <p class="lead" style="text-align:center;margin-left:auto;margin-right:auto">Flip the switch and see the same task run in “on-phone” and “remote PC” modes.</p>
+    <div class="toggle-row">
+      <div class="toggle" id="toggle">
+        <span class="slider"></span>
+        <button type="button" class="on" data-mode="phone">📱 On phone</button>
+        <button type="button" data-mode="pc">💻 Remote PC</button>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="device">
+        <div class="dtop"><span class="dtitle">device · <b id="devTitle">on-phone</b></span><span class="badge-mode" id="modeBadge">MODE: on-phone</span></div>
+        <div class="dface" id="dface"></div>
+        <div class="row" id="kvRow"></div>
+      </div>
+      <div class="dlog">
+        <div class="term-bar"><span class="d"></span><span class="d"></span><span class="d"></span>&nbsp;dsh-go · session log</div>
+        <div class="dlog-body" id="dlog"></div>
+      </div>
+    </div>
+    <div class="send-row">
+      <button class="sbtn primary" type="button" id="sendBtn">Send a command</button>
+      <button class="sbtn" type="button" id="resetBtn">Reset session</button>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p class="kicker">FAQ</p>
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details open><summary>What is dsh-go?</summary><p>Put DeepSeek Harness in your pocket: run DSH on the phone (Flutter), or remotely control the DSH session on your computer.</p></details>
+      <details><summary>Do I need to stay at my computer?</summary><p>No. On-phone mode runs entirely on the phone; remote mode needs the PC online with a DSH session open.</p></details>
+      <details><summary>Is iOS supported?</summary><p>Android is the priority and iOS works too; both align through the DSH plugin and TUI adapter.</p></details>
+      <details><summary>Is there a beta?</summary><p>Yes — free in the group; the Releases page is always the latest.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="community">
+  <div class="wrap">
+    <div class="cbox">
+      <div>
+        <p class="kicker">Community</p>
+        <h2 style="margin-bottom:8px">Join the community and never miss an update</h2>
+        <p style="color:var(--mut);margin:0;font-size:13.5px;max-width:440px">Beta builds, install help and phone-side tips are all in the group; the channel posts release notes.</p>
+      </div>
+      <div class="clinks">
+        <a class="clink" href="https://t.me/DHSpojia" target="_blank" rel="noopener">Group DHSpojia <small>join</small></a>
+        <a class="clink" href="https://t.me/YYshentou" target="_blank" rel="noopener">Channel YYshentou <small>channel</small></a>
+        <a class="clink" href="https://t.me/yyexe" target="_blank" rel="noopener">Telegram @yyexe <small>author</small></a>
+        <button class="clink" type="button" id="discordComm" style="cursor:pointer;font:inherit;color:#f0e4ff">Discord yyexee <small>copy</small></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>dsh-go · MIT License · v3.2.0</span>
+    <span>Educational use only.</span>
+  </div>
+</footer>
+<div class="toast" id="toast">Copied</div>
+
 <script>
 (function(){
-  var data=[
-    {t:"NVDA",n:"NVIDIA",last:141.3,chg:2.1},
-    {t:"AMD",n:"AMD",last:158.2,chg:1.7},
-    {t:"AVGO",n:"Broadcom",last:232.1,chg:1.2},
-    {t:"MSFT",n:"Microsoft",last:436.1,chg:0.8},
-    {t:"META",n:"Meta",last:612.4,chg:0.6},
-    {t:"TSLA",n:"Tesla",last:356.4,chg:1.2},
-    {t:"AMZN",n:"Amazon",last:212.6,chg:0.5},
-    {t:"GOOGL",n:"Alphabet",last:199.3,chg:0.7},
-    {t:"NFLX",n:"Netflix",last:912.5,chg:-0.3},
-    {t:"PEP",n:"PepsiCo",last:162.8,chg:0.2}
-  ];
-  var sortMode="chg", selected="NVDA";
-  var maxChg=Math.max.apply(null,data.map(function(d){return d.chg;}));
-  var moversEl=document.getElementById("movers"), inspectEl=document.getElementById("inspect");
-  function renderMovers(){
-    var arr=data.slice();
-    if(sortMode==="chg")arr.sort(function(a,b){return b.chg-a.chg;});
-    if(sortMode==="last")arr.sort(function(a,b){return b.last-a.last;});
-    if(sortMode==="t")arr.sort(function(a,b){return a.t.localeCompare(b.t);});
-    moversEl.innerHTML=arr.map(function(d){
-      var neg=d.chg<0;
-      var w=Math.max(8,Math.abs(d.chg)/maxChg*100);
-      return '<div class="mrow'+(d.t===selected?" sel":"")+'" data-t="'+d.t+'" role="button" tabindex="0">'+
-        '<div class="tk">'+d.t+'<small>'+d.n+'</small></div>'+
-        '<div class="mbar"><i class="'+(neg?"neg":"")+'" style="width:'+w.toFixed(1)+'%"></i></div>'+
-        '<div class="px">$'+d.last.toFixed(2)+'</div>'+
-        '<div class="pc'+(neg?" neg":"")+'">'+(d.chg>0?"+":"")+d.chg.toFixed(1)+'%</div>'+
-      '</div>';
-    }).join("");
-    moversEl.querySelectorAll(".mrow").forEach(function(row){
-      row.addEventListener("click",function(){selected=row.getAttribute("data-t");renderAll();});
-      row.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=row.getAttribute("data-t");renderAll();}});
-    });
-  }
-  function renderInspect(){
-    var d=data.filter(function(x){return x.t===selected;})[0]||data[0];
-    var leader=data.slice().sort(function(a,b){return b.chg-a.chg;})[0];
-    var gap=(leader.chg-d.chg).toFixed(1);
-    inspectEl.innerHTML='<div class="t">Inspector · CSV row</div>'+
-      '<div class="tk">'+d.t+'</div><div class="nm">'+d.n+'</div>'+
-      '<div class="kv"><span>Last price</span><b>$'+d.last.toFixed(2)+'</b></div>'+
-      '<div class="kv"><span>Daily change</span><b style="color:'+(d.chg<0?"var(--dn)":"var(--acc2)")+'">'+(d.chg>0?"+":"")+d.chg.toFixed(1)+'%</b></div>'+
-      '<div class="kv"><span>Gap to top mover</span><b>'+gap+' pts</b></div>'+
-      '<div class="kv"><span>Rank by % change</span><b>#'+(data.slice().sort(function(a,b){return b.chg-a.chg;}).findIndex(function(x){return x.t===d.t;})+1)+' of '+data.length+'</b></div>';
-  }
-  function renderBreadth(){
-    var up=data.filter(function(d){return d.chg>0;}).length;
-    var pct=Math.round(up/data.length*100);
-    var c=2*Math.PI*40;
-    document.getElementById("ringArc").setAttribute("stroke-dashoffset",(c*(1-pct/100)).toFixed(1));
-    document.getElementById("ringPct").textContent=pct+"%";
-    document.getElementById("ringTxt").textContent=up+" of "+data.length+" up";
-  }
-  function renderAll(){renderMovers();renderInspect();renderBreadth();}
-  document.querySelectorAll("#tabs .tab").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      document.querySelectorAll("#tabs .tab").forEach(function(b){b.classList.remove("on");});
-      btn.classList.add("on");sortMode=btn.getAttribute("data-sort");renderMovers();
-    });
-  });
-  renderAll();
+  var mode = 'phone';
+  var msgs = 0;
+  var toggle = document.getElementById('toggle');
+  var dface = document.getElementById('dface');
+  var kvRow = document.getElementById('kvRow');
+  var dlog = document.getElementById('dlog');
+  var devTitle = document.getElementById('devTitle');
+  var modeBadge = document.getElementById('modeBadge');
+  var toast = document.getElementById('toast');
 
-  var toast=document.getElementById("toast");
-  function showToast(m){toast.textContent=m;toast.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("show");},1700);}
-  document.getElementById("discordBtn").addEventListener("click",function(){
-    function done(){showToast("Copied Discord: yyexee");}
-    function fallback(){var ta=document.createElement("textarea");ta.value="yyexee";ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}
-    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("yyexee").then(done,fallback);}else{fallback();}}catch(e){fallback();}
+  function toastMsg(m){ toast.textContent = m; toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 1600); }
+  function copyText(t){
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ toastMsg('Copied: ' + t); }, function(){ fb(t); }); } else fb(t);
+  }
+  function fb(t){
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toastMsg('Copied: ' + t); }catch(e){ toastMsg('Copy failed: ' + t); }
+    document.body.removeChild(ta);
+  }
+  var faces = {
+    phone: {
+      title: 'on-phone', badge: 'MODE: on-phone',
+      big: 'DSH runs on this phone',
+      list: ['Local session — no need for the PC to be on', 'Models and keys stay on the device', 'Keep editing and retrying even offline', 'Progress and output all on the phone screen'],
+      kv: ['runtime: flutter', 'session: local #07', 'wifi: off ok', 'storage: 128 MB']
+    },
+    pc: {
+      title: 'remote-bridge', badge: 'MODE: remote PC',
+      big: 'Phone controls DSH on your PC',
+      list: ['Session runs on the PC, workspace untouched', 'Phone sends commands and sees output live', 'Bridged through the DSH plugin with low latency', 'Stays connected even when the PC is locked'],
+      kv: ['runtime: dsh plugin', 'session: pc #41', 'bridge: ws', 'workdir: /repo']
+    }
+  };
+  var logs = {
+    phone: [
+      '<span class="c">$</span> dsh-go --mode on-phone',
+      '<span class="ok">✓</span> flutter runtime ready · session #07',
+      '<span class="dim">  workspace: /home/dsh/app</span>',
+      '<span class="dim">  waiting for input…</span>'
+    ],
+    pc: [
+      '<span class="c">$</span> dsh-go --mode remote --host 100.64.0.12',
+      '<span class="ok">✓</span> bridge connected · pc session #41',
+      '<span class="dim">  workdir: /repo · sync: live</span>',
+      '<span class="dim">  waiting for input…</span>'
+    ]
+  };
+  var replies = {
+    phone: [
+      ['<span class="pk">you ›</span> Run the unit tests', '<span class="ok">dsh ›</span> 12 passed, 1 failed → tests/test_auth.py::test_expired_token'],
+      ['<span class="pk">you ›</span> Fix it and re-run', '<span class="ok">dsh ›</span> Token-expiry check fixed, 13 passed ✓'],
+      ['<span class="pk">you ›</span> Write a commit message', '<span class="ok">dsh ›</span> fix(auth): handle expired token in refresh flow']
+    ],
+    pc: [
+      ['<span class="pk">phone ›</span> Run the unit tests on the PC', '<span class="ok">dsh ›</span> [pc /repo] 12 passed, 1 failed → test_expired_token'],
+      ['<span class="pk">phone ›</span> Fix it and re-run', '<span class="ok">dsh ›</span> [pc /repo] patch applied, 13 passed ✓'],
+      ['<span class="pk">phone ›</span> Send me the diff on my phone', '<span class="ok">dsh ›</span> [pc /repo] diff synced → phone · 1 file, +6 −2']
+    ]
+  };
+  function renderFace(){
+    var f = faces[mode];
+    devTitle.textContent = f.title;
+    modeBadge.textContent = f.badge;
+    dface.innerHTML = '<div class="big">' + f.big + '</div><ul>' + f.list.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    kvRow.innerHTML = f.kv.map(function(x){ return '<span class="kv">' + x + '</span>'; }).join('');
+  }
+  function renderLog(){
+    dlog.innerHTML = logs[mode].map(function(x){ return x; }).join('\n');
+  }
+  function setMode(m){
+    mode = m; msgs = 0;
+    [].forEach.call(toggle.querySelectorAll('button'), function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === m); });
+    toggle.classList.toggle('right', m === 'pc');
+    renderFace(); renderLog();
+  }
+  toggle.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    setMode(b.getAttribute('data-mode'));
   });
+  document.getElementById('sendBtn').addEventListener('click', function(){
+    var r = replies[mode][msgs % replies[mode].length];
+    logs[mode].push(r[0]);
+    logs[mode].push(r[1]);
+    msgs += 1;
+    renderLog();
+    dlog.scrollTop = dlog.scrollHeight;
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){ setMode(mode); });
+  document.getElementById('discordBtn').addEventListener('click', function(){ copyText('yyexee'); toastMsg('Copied Discord: yyexee'); });
+  document.getElementById('discordComm').addEventListener('click', function(){ copyText('yyexee'); toastMsg('Copied Discord: yyexee'); });
+  renderFace(); renderLog();
 })();
 </script>
-<div id="grp-pills" style="position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif"><a href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#26A5E4;color:#fff;font-size:12px;font-weight:700;text-decoration:none">群组 DHSpojia</a><a href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;text-decoration:none">频道 YYshentou</a></div>
 </body>
 </html>
